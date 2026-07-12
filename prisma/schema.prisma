@@ -1,0 +1,493 @@
+// Galerie Antoine El Haibe — database schema.
+// Admins create products under each department. Each product can have image
+// previews, 3D model previews, or both, plus a flexible set of admin-defined
+// custom fields (text, textarea, number, select, checkbox, radio, file, date)
+// that the customer fills in at checkout. Carts and orders snapshot the field
+// values so order history is preserved even if the product or fields change.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =============================================================
+// AUTH
+// =============================================================
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  phone         String?
+  role          Role      @default(USER)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions Session[]
+  carts    Cart[]
+  orders   Order[]
+  uploads  MediaAsset[] @relation("UserUploads")
+
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// =============================================================
+// MEDIA
+// =============================================================
+// Centralised asset registry. Both image previews and 3D models point at
+// MediaAsset rows so we can browse uploads in the admin and reuse files.
+
+enum MediaKind {
+  IMAGE
+  MODEL_3D
+}
+
+model MediaAsset {
+  id          String    @id @default(cuid())
+  kind        MediaKind
+  url         String
+  storageKey  String?   @unique // R2 object key; null for externally-hosted assets
+  fileName    String
+  mimeType    String?
+  byteSize    Int?
+  width       Int? // images
+  height      Int? // images
+  posterUrl   String? // optional thumbnail for 3D models
+  uploadedById String?
+  uploadedBy   User?    @relation("UserUploads", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  productImages ProductImage[]
+  productModels ProductModel[]
+
+  @@index([kind])
+  @@index([uploadedById])
+}
+
+// =============================================================
+// CATALOG
+// =============================================================
+
+model Department {
+  id          String   @id @default(cuid())
+  slug        String   @unique // furniture, wood, live-edge
+  name        String
+  shortName   String
+  tagline     String
+  description String
+  blurb       String?
+  heroImage   String?
+  highlights  Json? // string[]
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Product {
+  id               String  @id @default(cuid())
+  departmentId     String
+  department       Department @relation(fields: [departmentId], references: [id])
+
+  slug             String  @unique
+  name             String
+  shortDescription String?
+  description      String?
+  meta             String? // small line under name, e.g. "Imported French walnut · made to measure"
+
+  // pricing — either a fixed price or "quoted on inquiry"
+  price            Decimal? @db.Decimal(10, 2)
+  compareAtPrice   Decimal? @db.Decimal(10, 2) // strikethrough
+  priceLabel       String?  // "From $X", "Quoted on inquiry", etc.
+  currency         String   @default("USD")
+
+  // merchandising
+  badge            String?
+  inStock          Boolean  @default(true)
+  isPublished      Boolean  @default(false)
+  isFeatured       Boolean  @default(false)
+  sortOrder        Int      @default(0)
+
+  // preview behaviour — admins can use images, 3D, or both
+  previewMode      PreviewMode @default(IMAGE_ONLY)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  images       ProductImage[]
+  models       ProductModel[]
+  fields       ProductField[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+
+  @@index([departmentId, isPublished, sortOrder])
+  @@index([isFeatured])
+  @@index([slug])
+}
+
+enum PreviewMode {
+  IMAGE_ONLY
+  MODEL_ONLY
+  IMAGE_AND_MODEL
+}
+
+model ProductImage {
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  assetId     String
+  asset       MediaAsset @relation(fields: [assetId], references: [id])
+  alt         String?
+  sortOrder   Int     @default(0)
+  isPrimary   Boolean @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+model ProductModel {
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  assetId     String
+  asset       MediaAsset @relation(fields: [assetId], references: [id])
+  label       String? // "Default", "Walnut variant", etc.
+  sortOrder   Int     @default(0)
+  // optional camera/scene defaults so admin can position the viewer per-model
+  cameraJson  Json?
+  createdAt   DateTime @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+// =============================================================
+// CUSTOM FIELDS (per-product, admin-defined)
+// =============================================================
+// Each Product has an arbitrary list of fields the customer fills in.
+// Field kinds map to UI controls. SELECT / RADIO / CHECKBOX_GROUP use
+// ProductFieldOption. CHECKBOX (single) is just a yes/no.
+
+enum FieldType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  SELECT
+  RADIO
+  CHECKBOX // single boolean
+  CHECKBOX_GROUP // multi-select
+  DATE
+  FILE
+}
+
+model ProductField {
+  id           String    @id @default(cuid())
+  productId    String
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label        String
+  type         FieldType
+  required     Boolean   @default(false)
+  placeholder  String?
+  helpText     String?
+  defaultValue String?
+  // optional validation hints (min/max for numbers, regex for text, etc.)
+  validation   Json?
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  options          ProductFieldOption[]
+  cartFieldValues  CartItemFieldValue[]
+  orderFieldValues OrderItemFieldValue[]
+
+  @@index([productId, sortOrder])
+}
+
+model ProductFieldOption {
+  id        String       @id @default(cuid())
+  fieldId   String
+  field     ProductField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  value     String
+  label     String
+  sortOrder Int          @default(0)
+
+  @@index([fieldId, sortOrder])
+}
+
+// =============================================================
+// CART
+// =============================================================
+
+model Cart {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionToken String?  @unique // for guest carts
+  currency     String   @default("USD")
+  expiresAt    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int      @default(1)
+  // unit price snapshotted on add so price changes don't silently mutate carts
+  unitPrice Decimal? @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fieldValues CartItemFieldValue[]
+
+  @@index([cartId])
+  @@index([productId])
+}
+
+model CartItemFieldValue {
+  id         String       @id @default(cuid())
+  cartItemId String
+  cartItem   CartItem     @relation(fields: [cartItemId], references: [id], onDelete: Cascade)
+  fieldId    String
+  field      ProductField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  // value is stored as text; for FILE we store the MediaAsset url, for
+  // CHECKBOX_GROUP we store JSON-encoded string[].
+  value      String
+
+  @@unique([cartItemId, fieldId])
+  @@index([fieldId])
+}
+
+// =============================================================
+// ORDERS
+// =============================================================
+// Orders snapshot product + field data so historical records survive
+// product deletions, price changes and field edits.
+
+enum OrderStatus {
+  PENDING        // created, awaiting confirmation
+  CONFIRMED      // admin reviewed
+  IN_WORKSHOP    // being built
+  READY          // ready for pickup or dispatch
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  DEPOSIT_PAID
+  PAID
+  REFUNDED
+}
+
+enum FulfillmentMethod {
+  PICKUP
+  DELIVERY
+}
+
+model Order {
+  id          String @id @default(cuid())
+  orderNumber String @unique // human-readable, e.g. ELH-2026-0001
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // contact snapshot
+  customerName  String
+  customerEmail String
+  customerPhone String?
+
+  // fulfillment
+  fulfillment      FulfillmentMethod @default(PICKUP)
+  deliveryAddress  String?
+  deliveryCity     String?
+  deliveryPostal   String?
+  deliveryCountry  String?
+  deliveryNotes    String?
+
+  // money
+  subtotal    Decimal @db.Decimal(10, 2)
+  deliveryFee Decimal @default(0) @db.Decimal(10, 2)
+  discount    Decimal @default(0) @db.Decimal(10, 2)
+  total       Decimal @db.Decimal(10, 2)
+  currency    String  @default("USD")
+
+  status        OrderStatus   @default(PENDING)
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  customerNotes String?
+  internalNotes String?
+
+  placedAt    DateTime  @default(now())
+  confirmedAt DateTime?
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([placedAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  // snapshot
+  productName        String
+  productSlug        String?
+  productMeta        String?
+  departmentName     String?
+  imageUrl           String?
+  unitPrice          Decimal @db.Decimal(10, 2)
+  quantity           Int
+  lineTotal          Decimal @db.Decimal(10, 2)
+
+  fieldValues OrderItemFieldValue[]
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderItemFieldValue {
+  id          String        @id @default(cuid())
+  orderItemId String
+  orderItem   OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  fieldId     String?
+  field       ProductField? @relation(fields: [fieldId], references: [id], onDelete: SetNull)
+
+  // snapshot — survives field deletion / rename
+  label     String
+  fieldType FieldType
+  value     String
+
+  @@index([orderItemId])
+}
+
+// =============================================================
+// EDITABLE SITE CONTENT
+// =============================================================
+// Three-table CMS layer that lets admins edit every piece of marketing copy
+// from the dashboard:
+//   - SiteSetting — atomic key/value strings (founder, address, hours, contact)
+//   - Testimonial — customer reviews on the homepage
+//   - ContentBlock + ContentItem — generic structured blocks (hero, CTA,
+//     feature grid, timeline, process, rich sections) referenced by `key`.
+
+model SiteSetting {
+  key       String   @id   // e.g. "site.name", "address.full", "contact.email"
+  value     String   @db.Text
+  label     String?       // human-readable label shown in admin UI
+  group     String?       // grouping for admin UI: "general", "address", "contact", "social"
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@index([group, sortOrder])
+}
+
+model Testimonial {
+  id             String   @id @default(cuid())
+  quote          String   @db.Text
+  authorName     String
+  authorContext  String?  // e.g. "Beirut · Custom dining table"
+  rating         Int      @default(5) // 1..5
+  departmentSlug String?  // optional link to a department
+  isPublished    Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+enum ContentBlockKind {
+  HERO            // page hero (eyebrow, headline, body, image, optional CTAs)
+  CTA             // closing CTA section (headline, body, one or two CTAs)
+  FEATURE_BANNER  // 2-column feature with image (e.g. Interactive Preview)
+  FEATURE_GRID    // icon cards (values, accessories, delivery options)
+  TIMELINE        // year/title/body list (about-page timeline, heritage)
+  PROCESS         // numbered step list (custom orders, live edge process)
+  RICH_SECTIONS   // numbered title/body sections (privacy, terms)
+}
+
+model ContentBlock {
+  id          String           @id @default(cuid())
+  key         String           @unique // e.g. "home.hero", "about.timeline"
+  label       String                  // admin label, e.g. "Homepage hero"
+  kind        ContentBlockKind
+
+  eyebrow     String?
+  headline    String?
+  body        String?   @db.Text
+  imageUrl    String?
+  imageAlt    String?
+  ctaLabel    String?
+  ctaHref     String?
+  ctaLabel2   String?
+  ctaHref2    String?
+
+  isPublished Boolean   @default(true)
+  updatedAt   DateTime  @updatedAt
+
+  items       ContentItem[]
+}
+
+model ContentItem {
+  id        String       @id @default(cuid())
+  blockId   String
+  block     ContentBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  iconName  String?            // lucide icon name (FEATURE_GRID, PROCESS)
+  eyebrow   String?            // step number / year / small label
+  title     String?
+  body      String?   @db.Text
+  imageUrl  String?
+  imageAlt  String?
+  href      String?
+  ctaLabel  String?
+  sortOrder Int       @default(0)
+
+  @@index([blockId, sortOrder])
+}

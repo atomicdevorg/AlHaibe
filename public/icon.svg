@@ -1,0 +1,25 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @media (prefers-color-scheme: light) {
+      .background { fill: #1a1816; }
+      .foreground { fill: #f5f1e8; }
+      .accent { fill: #b8956a; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #f5f1e8; }
+      .foreground { fill: #1a1816; }
+      .accent { fill: #8a6d4a; }
+    }
+  </style>
+  <rect class="background" width="180" height="180" rx="32" />
+  <!-- Serif "EH" monogram for El Haibe -->
+  <g class="foreground">
+    <!-- "E" -->
+    <path d="M40 52 L84 52 L84 60 L52 60 L52 86 L78 86 L78 94 L52 94 L52 122 L86 122 L86 130 L40 130 Z" />
+    <!-- "H" -->
+    <path d="M96 52 L108 52 L108 86 L132 86 L132 52 L144 52 L144 130 L132 130 L132 94 L108 94 L108 130 L96 130 Z" />
+  </g>
+  <!-- Hairline serif accent under the monogram, evoking gallery typography -->
+  <rect class="accent" x="40" y="142" width="104" height="2" />
+  <rect class="accent" x="74" y="148" width="36" height="1" />
+</svg>
