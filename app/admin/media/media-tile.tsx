@@ -2,6 +2,7 @@
 
 import { useTransition } from "react"
 import { Trash2, Box } from "lucide-react"
+import { toast } from "sonner"
 import type { MediaKind } from "@/lib/generated/prisma/client"
 import { deleteMediaAction } from "./actions"
 
@@ -48,11 +49,14 @@ export function MediaTile({ id, url, fileName, kind, usage }: Props) {
         onClick={() => {
           if (!confirm(`Delete "${fileName}"?`)) return
           startTransition(async () => {
-            await deleteMediaAction(id)
+            const res = await deleteMediaAction(id)
+            if (res?.error) toast.error(res.error)
+            else toast.success("Asset deleted.")
           })
         }}
         title={usage > 0 ? "Remove from products first" : "Delete"}
-        className="absolute top-2 right-2 h-7 w-7 flex items-center justify-center bg-background/90 border border-border opacity-0 group-hover:opacity-100 hover:text-destructive disabled:opacity-30 transition-opacity"
+        aria-label={`Delete ${fileName}`}
+        className="absolute top-2 right-2 h-7 w-7 flex items-center justify-center bg-background/90 border border-border opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 hover:text-destructive disabled:opacity-30 transition-opacity"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>

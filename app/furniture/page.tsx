@@ -12,7 +12,7 @@ import { getContentBlock } from "@/lib/content"
 const department = departmentBySlug("furniture")
 
 export const metadata: Metadata = {
-  title: `${department.name} — Galerie Antoine El Haibe`,
+  title: `${department.name} — El Haibe`,
   description: department.description,
 }
 

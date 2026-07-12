@@ -1,7 +1,8 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useEffect, useId, useRef } from "react"
 import { Plus } from "lucide-react"
+import { toast } from "sonner"
 import { createSiteSettingAction } from "./actions"
 
 export function CreateSettingForm() {
@@ -9,6 +10,15 @@ export function CreateSettingForm() {
     createSiteSettingAction,
     null
   )
+  const formRef = useRef<HTMLFormElement>(null)
+  const uid = useId()
+
+  useEffect(() => {
+    if (state?.ok) {
+      formRef.current?.reset()
+      toast.success("Setting created.")
+    }
+  }, [state])
 
   return (
     <aside className="bg-background border border-border p-6 lg:sticky lg:top-6">
@@ -18,12 +28,16 @@ export function CreateSettingForm() {
         <span className="font-mono"> banner.text</span> for grouping.
       </p>
 
-      <form action={action} className="space-y-3">
+      <form ref={formRef} action={action} className="space-y-3">
         <div>
-          <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+          <label
+            htmlFor={`${uid}-key`}
+            className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+          >
             Key
           </label>
           <input
+            id={`${uid}-key`}
             name="key"
             required
             placeholder="banner.text"
@@ -31,30 +45,42 @@ export function CreateSettingForm() {
           />
         </div>
         <div>
-          <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+          <label
+            htmlFor={`${uid}-label`}
+            className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+          >
             Label (optional)
           </label>
           <input
+            id={`${uid}-label`}
             name="label"
             placeholder="Banner text"
             className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+          <label
+            htmlFor={`${uid}-group`}
+            className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+          >
             Group (optional)
           </label>
           <input
+            id={`${uid}-group`}
             name="group"
             placeholder="general"
             className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+          <label
+            htmlFor={`${uid}-value`}
+            className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+          >
             Value
           </label>
           <textarea
+            id={`${uid}-value`}
             name="value"
             rows={3}
             className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm resize-y"
@@ -63,9 +89,6 @@ export function CreateSettingForm() {
 
         {state?.error && (
           <p className="text-xs text-destructive">{state.error}</p>
-        )}
-        {state?.ok && (
-          <p className="text-xs text-muted-foreground">Setting created.</p>
         )}
 
         <button

@@ -1,6 +1,7 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useEffect } from "react"
+import { toast } from "sonner"
 import {
   createDepartmentAction,
   type DepartmentFormState,
@@ -13,6 +14,10 @@ export function DepartmentCreateForm() {
     createDepartmentAction,
     initial
   )
+
+  useEffect(() => {
+    if (state.ok) toast.success("Department created.")
+  }, [state])
 
   return (
     <aside className="bg-background border border-border p-5">
@@ -85,9 +90,6 @@ export function DepartmentCreateForm() {
 
         {state.error && (
           <p className="text-xs text-destructive">{state.error}</p>
-        )}
-        {state.ok && (
-          <p className="text-xs text-emerald-700">Created.</p>
         )}
 
         <button

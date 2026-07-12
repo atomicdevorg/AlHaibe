@@ -1,7 +1,7 @@
-// Centralized site data for Galerie Antoine El Haibe.
+// Centralized site data for El Haibe.
 
 export const site = {
-  name: "Galerie Antoine El Haibe",
+  name: "El Haibe",
   shortName: "El Haibe",
   tagline: "Furniture · Since 1956",
   founder: "Antoine El Haibe",

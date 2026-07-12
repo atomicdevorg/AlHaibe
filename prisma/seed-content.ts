@@ -15,7 +15,7 @@ const siteSettings: {
   sortOrder: number
 }[] = [
   // General
-  { key: "site.name", value: "Galerie Antoine El Haibe", label: "Site name", group: "general", sortOrder: 1 },
+  { key: "site.name", value: "El Haibe", label: "Site name", group: "general", sortOrder: 1 },
   { key: "site.shortName", value: "El Haibe", label: "Short name", group: "general", sortOrder: 2 },
   { key: "site.tagline", value: "Furniture · Since 1956", label: "Tagline", group: "general", sortOrder: 3 },
   { key: "site.founder", value: "Antoine El Haibe", label: "Founder", group: "general", sortOrder: 4 },
@@ -197,7 +197,7 @@ const contentBlocks: SeedBlock[] = [
     kind: "HERO",
     eyebrow: "Since 1956",
     headline: "A workshop, a family, a gallery.",
-    body: "Galerie Antoine El Haibe was founded in 1956 on a single idea — that furniture should be built by hand, in our own workshop, for the rooms it's meant to live in. Seventy years later, it still is.",
+    body: "El Haibe was founded in 1956 on a single idea — that furniture should be built by hand, in our own workshop, for the rooms it's meant to live in. Seventy years later, it still is.",
   },
   {
     key: "about.founderStory",

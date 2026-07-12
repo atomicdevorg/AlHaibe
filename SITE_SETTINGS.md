@@ -10,7 +10,7 @@ The settings are categorized into the following groups:
 
 ### General
 Basic strings related to the gallery identity.
-- **`site.name`**: Full name of the site (e.g., "Galerie Antoine El Haibe").
+- **`site.name`**: Full name of the site (e.g., "El Haibe").
 - **`site.shortName`**: Short, punchy variation (e.g., "El Haibe").
 - **`site.tagline`**: Small subtitle or tagline (e.g., "Furniture · Since 1956").
 - **`site.founder`**: The original founder’s name.

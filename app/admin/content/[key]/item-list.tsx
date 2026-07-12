@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useId, useState, useTransition } from "react"
 import {
   Pencil,
   Trash2,
@@ -9,6 +9,7 @@ import {
   ArrowUp,
   ArrowDown,
 } from "lucide-react"
+import { toast } from "sonner"
 import {
   deleteContentItemAction,
   moveContentItemAction,
@@ -60,12 +61,18 @@ function ItemRow({
 }) {
   const [editing, setEditing] = useState(false)
   const [pending, startTransition] = useTransition()
+  const bodyId = useId()
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     startTransition(async () => {
-      await updateContentItemAction(item.id, fd)
+      const res = await updateContentItemAction(item.id, fd)
+      if (res?.error) {
+        toast.error(res.error)
+        return // keep the editor open so nothing is lost
+      }
+      toast.success("Item saved.")
       setEditing(false)
     })
   }
@@ -80,10 +87,14 @@ function ItemRow({
             <FieldSm name="title" label="Title" defaultValue={item.title} />
           </div>
           <div>
-            <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+            <label
+              htmlFor={bodyId}
+              className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+            >
               Body
             </label>
             <textarea
+              id={bodyId}
               name="body"
               defaultValue={item.body}
               rows={4}
@@ -149,7 +160,8 @@ function ItemRow({
           disabled={isFirst || pending}
           onClick={() =>
             startTransition(async () => {
-              await moveContentItemAction(item.id, "up")
+              const res = await moveContentItemAction(item.id, "up")
+              if (res?.error) toast.error(res.error)
             })
           }
           className="text-muted-foreground hover:text-foreground disabled:opacity-20"
@@ -161,7 +173,8 @@ function ItemRow({
           disabled={isLast || pending}
           onClick={() =>
             startTransition(async () => {
-              await moveContentItemAction(item.id, "down")
+              const res = await moveContentItemAction(item.id, "down")
+              if (res?.error) toast.error(res.error)
             })
           }
           className="text-muted-foreground hover:text-foreground disabled:opacity-20"
@@ -181,7 +194,9 @@ function ItemRow({
           onClick={() => {
             if (!confirm(`Delete this item?`)) return
             startTransition(async () => {
-              await deleteContentItemAction(item.id)
+              const res = await deleteContentItemAction(item.id)
+              if (res?.error) toast.error(res.error)
+              else toast.success("Item deleted.")
             })
           }}
           className="text-muted-foreground hover:text-destructive disabled:opacity-30"
@@ -205,12 +220,17 @@ function FieldSm({
   defaultValue: string
   mono?: boolean
 }) {
+  const id = useId()
   return (
     <div>
-      <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+      <label
+        htmlFor={id}
+        className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+      >
         {label}
       </label>
       <input
+        id={id}
         name={name}
         defaultValue={defaultValue}
         className={`mt-1 w-full border border-border bg-background px-3 py-2 text-sm ${

@@ -1,18 +1,25 @@
 "use client"
 
-import { useRef, useTransition } from "react"
+import { useId, useRef, useTransition } from "react"
 import { Plus } from "lucide-react"
+import { toast } from "sonner"
 import { createContentItemAction } from "../actions"
 
 export function CreateItemForm({ blockId }: { blockId: string }) {
   const formRef = useRef<HTMLFormElement>(null)
   const [pending, startTransition] = useTransition()
+  const bodyId = useId()
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     startTransition(async () => {
-      await createContentItemAction(blockId, fd)
+      const res = await createContentItemAction(blockId, fd)
+      if (res?.error) {
+        toast.error(res.error)
+        return // keep the entries so nothing is lost
+      }
+      toast.success("Item added.")
       formRef.current?.reset()
     })
   }
@@ -35,10 +42,14 @@ export function CreateItemForm({ blockId }: { blockId: string }) {
         <Field name="title" label="Title" />
       </div>
       <div>
-        <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+        <label
+          htmlFor={bodyId}
+          className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+        >
           Body
         </label>
         <textarea
+          id={bodyId}
           name="body"
           rows={3}
           className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm resize-y"
@@ -78,12 +89,17 @@ function Field({
   placeholder?: string
   mono?: boolean
 }) {
+  const id = useId()
   return (
     <div>
-      <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+      <label
+        htmlFor={id}
+        className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+      >
         {label}
       </label>
       <input
+        id={id}
         name={name}
         placeholder={placeholder}
         className={`mt-1 w-full border border-border bg-background px-3 py-2 text-sm ${

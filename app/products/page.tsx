@@ -5,9 +5,9 @@ import { ProductCard } from "@/components/product-card"
 import { listAllProducts } from "@/lib/catalog"
 
 export const metadata: Metadata = {
-  title: "All pieces — Galerie Antoine El Haibe",
+  title: "All pieces — El Haibe",
   description:
-    "Furniture, firewood, iron stands and live-edge slabs — the full Galerie Antoine El Haibe collection.",
+    "Furniture, firewood, iron stands and live-edge slabs — the full El Haibe collection.",
 }
 
 export const dynamic = "force-dynamic"

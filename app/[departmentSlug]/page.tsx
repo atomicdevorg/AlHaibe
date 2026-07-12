@@ -33,10 +33,10 @@ export async function generateMetadata({
   const { departmentSlug } = await params
   const dept = await loadDepartment(departmentSlug)
   if (!dept || !dept.isActive) {
-    return { title: "Department — Galerie Antoine El Haibe" }
+    return { title: "Department — El Haibe" }
   }
   return {
-    title: `${dept.name} — Galerie Antoine El Haibe`,
+    title: `${dept.name} — El Haibe`,
     description: dept.description,
   }
 }

@@ -30,7 +30,6 @@ export async function createDepartmentAction(
   const tagline = String(form.get("tagline") ?? "").trim()
   const description = String(form.get("description") ?? "").trim()
   const blurb = String(form.get("blurb") ?? "").trim() || null
-  const heroImage = String(form.get("heroImage") ?? "").trim() || null
 
   if (!name) return { error: "Name is required." }
   if (!tagline) return { error: "Add a short tagline." }
@@ -51,7 +50,6 @@ export async function createDepartmentAction(
       tagline,
       description,
       blurb,
-      heroImage,
       sortOrder: (last?.sortOrder ?? 0) + 1,
     },
   })
@@ -65,29 +63,43 @@ export async function createDepartmentAction(
 export async function updateDepartmentAction(
   id: string,
   form: FormData
-): Promise<void> {
+): Promise<DepartmentFormState> {
   await requireAdmin()
   const name = String(form.get("name") ?? "").trim()
   const shortName = String(form.get("shortName") ?? "").trim() || name
   const tagline = String(form.get("tagline") ?? "").trim()
   const description = String(form.get("description") ?? "").trim()
   const blurb = String(form.get("blurb") ?? "").trim() || null
-  if (!name || !tagline || !description) return
+  if (!name) return { error: "Name is required." }
+  if (!tagline) return { error: "Add a short tagline." }
+  if (!description) return { error: "Add a description." }
 
-  await prisma.department.update({
-    where: { id },
-    data: { name, shortName, tagline, description, blurb },
-  })
+  try {
+    await prisma.department.update({
+      where: { id },
+      data: { name, shortName, tagline, description, blurb },
+    })
+  } catch {
+    return { error: "Could not save the department. Please try again." }
+  }
 
   revalidatePath("/admin/departments")
   revalidatePath("/", "layout")
+  return { ok: true }
 }
 
-export async function deleteDepartmentAction(id: string) {
+export async function deleteDepartmentAction(
+  id: string
+): Promise<DepartmentFormState> {
   await requireAdmin()
   const count = await prisma.product.count({ where: { departmentId: id } })
-  if (count > 0) return
-  await prisma.department.delete({ where: { id } }).catch(() => null)
+  if (count > 0)
+    return { error: "Move or delete this department's products first." }
+  const deleted = await prisma.department
+    .delete({ where: { id } })
+    .catch(() => null)
+  if (!deleted) return { error: "Could not delete the department." }
   revalidatePath("/admin/departments")
   revalidatePath("/", "layout")
+  return { ok: true }
 }

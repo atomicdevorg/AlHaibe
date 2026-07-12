@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { CheckoutForm } from "./checkout-form"
 
 export const metadata = {
-  title: "Checkout — Galerie Antoine El Haibe",
+  title: "Checkout — El Haibe",
 }
 
 export const dynamic = "force-dynamic"

@@ -257,20 +257,33 @@ export async function updateProductAction(
   return { ok: true }
 }
 
-export async function deleteProductAction(productId: string) {
+export async function deleteProductAction(
+  productId: string
+): Promise<ProductFormState> {
   await requireAdmin()
-  await prisma.product.delete({ where: { id: productId } }).catch(() => null)
+  const deleted = await prisma.product
+    .delete({ where: { id: productId } })
+    .catch(() => null)
+  if (!deleted) return { error: "Could not delete the product." }
   revalidatePath("/admin/products")
   revalidatePath("/", "layout")
   redirect("/admin/products")
 }
 
-export async function togglePublishedAction(productId: string, next: boolean) {
+export async function togglePublishedAction(
+  productId: string,
+  next: boolean
+): Promise<ProductFormState> {
   await requireAdmin()
-  await prisma.product.update({
-    where: { id: productId },
-    data: { isPublished: next },
-  })
+  try {
+    await prisma.product.update({
+      where: { id: productId },
+      data: { isPublished: next },
+    })
+  } catch {
+    return { error: "Could not update the product." }
+  }
   revalidatePath("/admin/products")
   revalidatePath("/", "layout")
+  return { ok: true }
 }

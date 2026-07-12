@@ -1,4 +1,4 @@
-// Seed Galerie Antoine El Haibe with departments, media, and a real starter
+// Seed El Haibe with departments, media, and a real starter
 // catalogue. Idempotent — safe to run repeatedly.
 //
 // Run with: bunx prisma db seed   (configured via package.json "prisma.seed")
@@ -508,7 +508,7 @@ const catalogue: SeedCatalogue = {
 }
 
 async function main() {
-  console.log("Seeding Galerie Antoine El Haibe…")
+  console.log("Seeding El Haibe…")
 
   // ---------- Admin user ----------
   // Registration always creates USER-role accounts, so the first admin has to

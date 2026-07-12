@@ -1,6 +1,7 @@
 "use client"
 
-import { useActionState, useRef } from "react"
+import { useActionState, useEffect, useRef } from "react"
+import { toast } from "sonner"
 import { createMediaAction, type MediaFormState } from "./actions"
 
 const initial: MediaFormState = {}
@@ -12,11 +13,14 @@ export function MediaUploadForm() {
   )
   const formRef = useRef<HTMLFormElement>(null)
 
-  // Clear inputs after successful save
-  if (state.ok && formRef.current) {
-    formRef.current.reset()
-    state.ok = false
-  }
+  // Clear inputs and confirm after a successful save. `state` is a fresh
+  // object on every dispatch, so consecutive successes re-run this too.
+  useEffect(() => {
+    if (state.ok) {
+      formRef.current?.reset()
+      toast.success("Asset added to the library.")
+    }
+  }, [state])
 
   return (
     <form
@@ -29,17 +33,20 @@ export function MediaUploadForm() {
         <input
           name="url"
           required
+          aria-label="Asset URL"
           placeholder="https://… or /uploads/foo.jpg"
           className="border border-border bg-background px-3 py-2 text-sm font-mono"
         />
         <input
           name="fileName"
+          aria-label="Filename (optional)"
           placeholder="Filename (optional)"
           className="border border-border bg-background px-3 py-2 text-sm"
         />
         <select
           name="kind"
           defaultValue="IMAGE"
+          aria-label="Asset kind"
           className="border border-border bg-background px-3 py-2 text-sm"
         >
           <option value="IMAGE">Image</option>

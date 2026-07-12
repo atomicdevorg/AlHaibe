@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { Pencil, Trash2, Check, X } from "lucide-react"
+import { toast } from "sonner"
 import { deleteDepartmentAction, updateDepartmentAction } from "./actions"
 
 interface Props {
@@ -28,7 +29,12 @@ export function DepartmentRow({
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     startTransition(async () => {
-      await updateDepartmentAction(id, fd)
+      const res = await updateDepartmentAction(id, fd)
+      if (res?.error) {
+        toast.error(res.error)
+        return // keep the editor open so nothing is lost
+      }
+      toast.success("Department saved.")
       setEditing(false)
     })
   }
@@ -107,9 +113,12 @@ export function DepartmentRow({
           onClick={() => {
             if (!confirm(`Delete "${name}"?`)) return
             startTransition(async () => {
-              await deleteDepartmentAction(id)
+              const res = await deleteDepartmentAction(id)
+              if (res?.error) toast.error(res.error)
+              else toast.success("Department deleted.")
             })
           }}
+          aria-label="Delete department"
           className="text-muted-foreground hover:text-destructive disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <Trash2 className="h-4 w-4" />

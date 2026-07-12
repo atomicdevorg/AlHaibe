@@ -1,7 +1,8 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useEffect } from "react"
 import { Plus } from "lucide-react"
+import { toast } from "sonner"
 import { createTestimonialAction } from "./actions"
 
 interface Props {
@@ -13,6 +14,10 @@ export function TestimonialCreateForm({ departments }: Props) {
     createTestimonialAction,
     null
   )
+
+  useEffect(() => {
+    if (state?.ok) toast.success("Testimonial added.")
+  }, [state])
 
   return (
     <aside className="bg-background border border-border p-6 lg:sticky lg:top-6">
@@ -73,9 +78,6 @@ export function TestimonialCreateForm({ departments }: Props) {
 
         {state?.error && (
           <p className="text-xs text-destructive">{state.error}</p>
-        )}
-        {state?.ok && (
-          <p className="text-xs text-muted-foreground">Testimonial added.</p>
         )}
 
         <button

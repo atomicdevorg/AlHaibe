@@ -47,7 +47,7 @@ export async function Footer() {
     listDepartments(),
   ])
 
-  const name = s["site.name"] ?? "Galerie Antoine El Haibe"
+  const name = s["site.name"] ?? "El Haibe"
   const tagline = s["site.tagline"] ?? site.tagline
   const founder = s["site.founder"] ?? site.founder
   const founded = s["site.founded"] ?? String(site.founded)
@@ -58,12 +58,12 @@ export async function Footer() {
     `Founded in ${founded} by ${founder}. Furniture built by hand in our own workshop, alongside antiques, dry firewood and live edge slabs from France.`
 
   const socialLinks = [
-    { name: "Instagram", Icon: Instagram, href: s["social.instagram"] || "#" },
-    { name: "Facebook", Icon: Facebook, href: s["social.facebook"] || "#" },
-    { name: "Pinterest", Icon: PinterestIcon, href: s["social.pinterest"] || "#" },
-  ].filter((sl) => sl.href !== "#" || true) // keep all; the href is a graceful no-op
+    { name: "Instagram", Icon: Instagram, href: s["social.instagram"] ?? "" },
+    { name: "Facebook", Icon: Facebook, href: s["social.facebook"] ?? "" },
+    { name: "Pinterest", Icon: PinterestIcon, href: s["social.pinterest"] ?? "" },
+  ].filter((sl) => sl.href.trim() !== "")
 
-  // Allow either "Galerie Antoine\nEl Haibe" via newline, or just print one line.
+  // A newline or " — " in site.name splits the wordmark onto two lines.
   const nameParts = name.split(/\s*\n\s*|\s* — \s*/)
 
   return (

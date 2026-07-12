@@ -1,8 +1,9 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Trash2, GripVertical } from "lucide-react"
+import { toast } from "sonner"
 import type { ProductFormState } from "./actions"
 
 // Plain shapes used in the form — match server-side ParsedField/ParsedImage.
@@ -119,6 +120,10 @@ export function ProductForm({
 }: Props) {
   const router = useRouter()
   const [state, formAction, pending] = useActionState(action, initialState)
+
+  useEffect(() => {
+    if (state.ok) toast.success("Product saved.")
+  }, [state])
 
   const [name, setName] = useState(initial.name)
   const [slug, setSlug] = useState(initial.slug)
@@ -398,6 +403,7 @@ export function ProductForm({
                             type="button"
                             onClick={() => moveImage(idx, -1)}
                             disabled={idx === 0}
+                            aria-label="Move image earlier"
                             className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-30"
                           >
                             ↑
@@ -406,6 +412,7 @@ export function ProductForm({
                             type="button"
                             onClick={() => moveImage(idx, 1)}
                             disabled={idx === images.length - 1}
+                            aria-label="Move image later"
                             className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-30"
                           >
                             ↓
@@ -416,6 +423,7 @@ export function ProductForm({
                           onClick={() =>
                             setImages(images.filter((_, i) => i !== idx))
                           }
+                          aria-label="Remove image"
                           className="text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -436,6 +444,7 @@ export function ProductForm({
                   e.target.value = ""
                 }
               }}
+              aria-label="Add image from media library"
               className="border border-border bg-background px-3 py-2 text-sm"
               defaultValue=""
             >
@@ -495,6 +504,7 @@ export function ProductForm({
                       type="button"
                       onClick={() => moveField(idx, -1)}
                       disabled={idx === 0}
+                      aria-label="Move field up"
                       className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs"
                     >
                       ↑
@@ -503,6 +513,7 @@ export function ProductForm({
                       type="button"
                       onClick={() => moveField(idx, 1)}
                       disabled={idx === fields.length - 1}
+                      aria-label="Move field down"
                       className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs"
                     >
                       ↓
@@ -640,13 +651,8 @@ export function ProductForm({
           {state.error}
         </p>
       )}
-      {state.ok && (
-        <p className="text-sm border border-emerald-500/40 bg-emerald-500/5 text-emerald-700 px-3 py-2">
-          Saved.
-        </p>
-      )}
 
-      <div className="flex items-center justify-between gap-3 sticky bottom-0 bg-secondary/30 -mx-6 px-6 py-4 border-t border-border">
+      <div className="flex items-center justify-between gap-3 sticky bottom-0 bg-secondary/30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-4 border-t border-border">
         <button
           type="button"
           onClick={() => router.back()}

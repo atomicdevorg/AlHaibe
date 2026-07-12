@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { LoginForm } from "./login-form"
 
 export const metadata = {
-  title: "Sign in — Galerie Antoine El Haibe",
+  title: "Sign in — El Haibe",
 }
 
 export default async function LoginPage() {

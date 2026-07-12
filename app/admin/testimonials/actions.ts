@@ -55,7 +55,7 @@ export async function createTestimonialAction(
 export async function updateTestimonialAction(
   id: string,
   form: FormData
-): Promise<void> {
+): Promise<TestimonialFormState> {
   await requireAdmin()
   const quote = String(form.get("quote") ?? "").trim()
   const authorName = String(form.get("authorName") ?? "").trim()
@@ -66,32 +66,47 @@ export async function updateTestimonialAction(
   const rating = clampRating(Number(form.get("rating") ?? "5"))
   const isPublished = form.get("isPublished") === "on"
 
-  if (!quote || !authorName) return
+  if (!quote) return { error: "Add the quote." }
+  if (!authorName) return { error: "Add the author's name." }
 
-  await prisma.testimonial.update({
-    where: { id },
-    data: { quote, authorName, authorContext, departmentSlug, rating, isPublished },
-  })
+  try {
+    await prisma.testimonial.update({
+      where: { id },
+      data: { quote, authorName, authorContext, departmentSlug, rating, isPublished },
+    })
+  } catch {
+    return { error: "Could not save the testimonial. Please try again." }
+  }
 
   revalidatePath("/admin/testimonials")
   revalidatePath("/", "layout")
+  return { ok: true }
 }
 
-export async function togglePublishedAction(id: string): Promise<void> {
+export async function togglePublishedAction(
+  id: string
+): Promise<TestimonialFormState> {
   await requireAdmin()
   const t = await prisma.testimonial.findUnique({ where: { id } })
-  if (!t) return
+  if (!t) return { error: "Testimonial not found." }
   await prisma.testimonial.update({
     where: { id },
     data: { isPublished: !t.isPublished },
   })
   revalidatePath("/admin/testimonials")
   revalidatePath("/", "layout")
+  return { ok: true }
 }
 
-export async function deleteTestimonialAction(id: string): Promise<void> {
+export async function deleteTestimonialAction(
+  id: string
+): Promise<TestimonialFormState> {
   await requireAdmin()
-  await prisma.testimonial.delete({ where: { id } }).catch(() => null)
+  const deleted = await prisma.testimonial
+    .delete({ where: { id } })
+    .catch(() => null)
+  if (!deleted) return { error: "Could not delete the testimonial." }
   revalidatePath("/admin/testimonials")
   revalidatePath("/", "layout")
+  return { ok: true }
 }

@@ -5,7 +5,7 @@ import { readCart } from "@/lib/cart"
 import { CartLines } from "./cart-lines"
 
 export const metadata = {
-  title: "Your cart — Galerie Antoine El Haibe",
+  title: "Your cart — El Haibe",
 }
 
 export const dynamic = "force-dynamic"

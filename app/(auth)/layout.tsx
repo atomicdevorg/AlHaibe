@@ -16,7 +16,7 @@ export default function AuthLayout({
           <div className="text-center mb-10">
             <Link href="/" className="inline-flex flex-col leading-tight">
               <span className="font-serif text-2xl font-medium tracking-tight text-foreground">
-                Galerie Antoine El Haibe
+                El Haibe
               </span>
               <span className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground mt-0.5">
                 Est. {site.founded}

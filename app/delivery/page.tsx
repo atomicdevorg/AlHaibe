@@ -8,7 +8,7 @@ import { getContentBlocks } from "@/lib/content"
 import { resolveIcon } from "@/lib/icons"
 
 export const metadata: Metadata = {
-  title: "Delivery & Pickup — Galerie Antoine El Haibe",
+  title: "Delivery & Pickup — El Haibe",
   description:
     "Pickup from the gallery in Beit Ikiko or delivery across Lebanon. Custom-build timelines, firewood logistics and antique freight handled in-house.",
 }

@@ -78,7 +78,7 @@ export function AdminSidebar({
       <div className="px-6 py-7 border-b border-background/10">
         <Link href="/admin" className="block">
           <p className="font-serif text-lg font-medium leading-tight">
-            Galerie Antoine
+            El Haibe
           </p>
           <p className="text-[10px] tracking-[0.25em] uppercase text-background/60 mt-0.5">
             Administration
@@ -130,7 +130,7 @@ export function AdminMobileHeader({
           href="/admin"
           className="min-w-0 truncate font-serif text-base font-medium"
         >
-          Galerie · Admin
+          El Haibe · Admin
         </Link>
 
         <div className="flex shrink-0 items-center gap-1">

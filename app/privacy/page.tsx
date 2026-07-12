@@ -5,9 +5,9 @@ import { PageHero } from "@/components/page-hero"
 import { getContentBlock } from "@/lib/content"
 
 export const metadata: Metadata = {
-  title: "Privacy — Galerie Antoine El Haibe",
+  title: "Privacy — El Haibe",
   description:
-    "How Galerie Antoine El Haibe collects, uses and protects your personal information.",
+    "How El Haibe collects, uses and protects your personal information.",
 }
 
 export const dynamic = "force-dynamic"

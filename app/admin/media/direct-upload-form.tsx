@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, useTransition } from "react"
+import { toast } from "sonner"
 import type { MediaKind } from "@/lib/generated/prisma/client"
 import { registerUploadedAssetAction } from "./actions"
 
@@ -91,19 +92,24 @@ export function DirectUploadForm() {
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return
     setError(null)
-    for (const file of Array.from(files)) {
+    const list = Array.from(files)
+    for (const file of list) {
       try {
         await uploadOne(file)
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Upload failed"
         setError(msg)
         setPhase("error")
+        toast.error(msg)
         return
       }
     }
     setPhase("done")
     setProgress(0)
     if (inputRef.current) inputRef.current.value = ""
+    toast.success(
+      list.length === 1 ? "File uploaded." : `${list.length} files uploaded.`
+    )
   }
 
   async function uploadOne(file: File) {

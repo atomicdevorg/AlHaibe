@@ -98,7 +98,7 @@ export async function Newsletter() {
                   {founded} · By {founder}
                 </p>
                 <p className="text-background/60 text-sm mt-1">
-                  Now run by {owner1} & {owner2} El Haibe
+                  Now run by {owner1} & {owner2}
                 </p>
               </div>
             </div>

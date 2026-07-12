@@ -64,6 +64,12 @@ export default async function AdminContentPage() {
       </header>
 
       <div className="space-y-8">
+        {blocks.length === 0 && (
+          <p className="bg-background border border-border p-12 text-center text-sm text-muted-foreground">
+            No content blocks yet. Content blocks are created by the seed script
+            (<span className="font-mono">prisma/seed-content.ts</span>).
+          </p>
+        )}
         {[...groups.entries()].map(([page, items]) => (
           <section key={page} className="bg-background border border-border">
             <h2 className="px-5 py-4 border-b border-border font-serif text-lg">

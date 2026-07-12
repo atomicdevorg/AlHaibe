@@ -15,13 +15,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Galerie Antoine El Haibe — Furniture · Since 1956',
+  title: 'El Haibe — Furniture · Since 1956',
   description:
-    'Galerie Antoine El Haibe, founded 1956 in Beit Ikiko, Tariq el 3am. Workshop-built indoor and outdoor furniture, antiques, dry firewood and live edge oak and walnut slabs from France.',
-  applicationName: 'Galerie Antoine El Haibe',
-  authors: [{ name: 'Galerie Antoine El Haibe' }],
-  creator: 'Galerie Antoine El Haibe',
-  publisher: 'Galerie Antoine El Haibe',
+    'El Haibe, founded 1956 in Beit Ikiko, Tariq el 3am. Workshop-built indoor and outdoor furniture, antiques, dry firewood and live edge oak and walnut slabs from France.',
+  applicationName: 'El Haibe',
+  authors: [{ name: 'El Haibe' }],
+  creator: 'El Haibe',
+  publisher: 'El Haibe',
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },

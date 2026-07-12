@@ -101,20 +101,24 @@ export async function registerUploadedAssetAction(
 // =============================================================
 // Delete — also removes the underlying R2 object when present.
 // =============================================================
-export async function deleteMediaAction(id: string) {
+export async function deleteMediaAction(
+  id: string
+): Promise<{ ok?: boolean; error?: string }> {
   await requireAdmin()
 
   const asset = await prisma.mediaAsset
     .findUnique({ where: { id }, select: { storageKey: true } })
     .catch(() => null)
 
-  // Will throw if it's referenced by ProductImage or ProductModel; that's
-  // fine — we surface that as the disabled state in the UI.
+  // Throws if it's referenced by ProductImage or ProductModel.
   const deleted = await prisma.mediaAsset
     .delete({ where: { id } })
     .catch(() => null)
 
-  if (deleted && asset?.storageKey) {
+  if (!deleted)
+    return { error: "Could not delete — the asset may still be in use." }
+
+  if (asset?.storageKey) {
     try {
       await deleteObject(asset.storageKey)
     } catch (err) {
@@ -125,4 +129,5 @@ export async function deleteMediaAction(id: string) {
   }
 
   revalidatePath("/admin/media")
+  return { ok: true }
 }

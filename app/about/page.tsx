@@ -8,8 +8,8 @@ import { getContentBlocks } from "@/lib/content"
 import { resolveIcon } from "@/lib/icons"
 
 export const metadata: Metadata = {
-  title: "Heritage — Galerie Antoine El Haibe",
-  description: `The story of Galerie Antoine El Haibe — founded in ${site.founded} by ${site.founder}, run today by his sons ${site.owners[0]} and ${site.owners[1]}.`,
+  title: "Heritage — El Haibe",
+  description: `The story of El Haibe — founded in ${site.founded} by ${site.founder}, run today by his sons ${site.owners[0]} and ${site.owners[1]}.`,
 }
 
 export const dynamic = "force-dynamic"

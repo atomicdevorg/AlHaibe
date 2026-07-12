@@ -7,7 +7,7 @@ import { Footer } from "@/components/footer"
 import { logoutAction } from "../(auth)/actions"
 
 export const metadata = {
-  title: "Your account — Galerie Antoine El Haibe",
+  title: "Your account — El Haibe",
 }
 
 const STATUS_LABEL: Record<string, string> = {

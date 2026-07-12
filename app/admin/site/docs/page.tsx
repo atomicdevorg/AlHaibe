@@ -51,7 +51,7 @@ export default function SiteSettingsDocsPage() {
               <h3 className="text-lg font-medium">General</h3>
               <p className="text-muted-foreground mb-2">Basic strings related to the gallery identity.</p>
               <ul className="list-disc pl-5 space-y-1">
-                <li><strong><code>site.name</code></strong>: Full name of the site (e.g., "Galerie Antoine El Haibe").</li>
+                <li><strong><code>site.name</code></strong>: Full name of the site (e.g., "El Haibe").</li>
                 <li><strong><code>site.shortName</code></strong>: Short, punchy variation (e.g., "El Haibe").</li>
                 <li><strong><code>site.tagline</code></strong>: Small subtitle or tagline (e.g., "Furniture · Since 1956").</li>
                 <li><strong><code>site.founder</code></strong>: The original founder’s name.</li>
@@ -106,7 +106,7 @@ export default function SiteSettingsDocsPage() {
         <section>
           <h2 className="font-serif text-2xl font-medium border-b pb-2 mb-4">Adding New Settings</h2>
           <p>
-            You can add new keys using the "Add a new setting" form on the main Site Settings page page. 
+            You can add new keys using the "Add a setting" form on the main Site Settings page.
             Once added, a developer can access it in the codebase using the site configuration helper methods.
           </p>
         </section>

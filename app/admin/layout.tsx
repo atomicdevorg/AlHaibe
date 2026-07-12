@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { AdminMobileHeader, AdminSidebar } from "@/components/admin/admin-nav"
 
 export const metadata = {
-  title: "Admin — Galerie Antoine El Haibe",
+  title: "Admin — El Haibe",
 }
 
 const nav = [

@@ -17,7 +17,7 @@ const Viewer3D = dynamicImport(
 )
 
 export const metadata: Metadata = {
-  title: `${department.name} — Galerie Antoine El Haibe`,
+  title: `${department.name} — El Haibe`,
   description: department.description,
 }
 

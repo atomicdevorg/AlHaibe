@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { RegisterForm } from "./register-form"
 
 export const metadata = {
-  title: "Create account — Galerie Antoine El Haibe",
+  title: "Create account — El Haibe",
 }
 
 export default async function RegisterPage() {

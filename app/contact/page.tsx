@@ -109,7 +109,7 @@ export default async function ContactPage() {
 
             <div className="mt-6 aspect-[4/3] overflow-hidden bg-muted border border-border/40 relative">
               <iframe
-                title="Map to Galerie Antoine El Haibe"
+                title="Map to El Haibe"
                 src="https://www.openstreetmap.org/export/embed.html?bbox=35.85%2C34.30%2C36.05%2C34.45&layer=mapnik"
                 className="w-full h-full border-0"
                 loading="lazy"

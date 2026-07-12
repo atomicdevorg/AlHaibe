@@ -103,7 +103,7 @@ export function HeaderClient({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-9 items-center justify-between text-xs">
             <span className="tracking-[0.2em] uppercase font-medium">
-              Galerie Antoine El Haibe · Est. {site.founded}
+              El Haibe · Est. {site.founded}
             </span>
             <div className="hidden sm:flex items-center gap-6 opacity-80">
               <span className="inline-flex items-center gap-1.5">
@@ -125,7 +125,7 @@ export function HeaderClient({
             <div className="flex items-center gap-8">
               <Link href="/" className="flex flex-col leading-tight">
                 <span className="font-serif text-xl sm:text-2xl font-medium tracking-tight text-foreground">
-                  Galerie Antoine El Haibe
+                  El Haibe
                 </span>
                 <span className="text-[9px] tracking-[0.25em] uppercase text-muted-foreground -mt-0.5">
                   {site.tagline}
@@ -308,7 +308,7 @@ export function HeaderClient({
                       onClick={() => setIsOpen(false)}
                     >
                       <span className="font-serif text-lg font-medium leading-snug">
-                        Galerie Antoine El Haibe
+                        El Haibe
                       </span>
                       <span className="mt-1 text-[10px] tracking-[0.2em] uppercase text-muted-foreground">
                         {site.tagline}

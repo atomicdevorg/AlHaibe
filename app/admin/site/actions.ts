@@ -10,7 +10,9 @@ import { invalidateSiteSettings } from "@/lib/content"
  * field names of the form `value:<key>` so we can iterate without knowing the
  * keys ahead of time.
  */
-export async function updateSiteSettingsAction(form: FormData): Promise<void> {
+export async function updateSiteSettingsAction(
+  form: FormData
+): Promise<{ ok?: boolean; error?: string }> {
   await requireAdmin()
 
   const updates: { key: string; value: string }[] = []
@@ -20,20 +22,25 @@ export async function updateSiteSettingsAction(form: FormData): Promise<void> {
     updates.push({ key, value: String(raw ?? "") })
   }
 
-  if (updates.length === 0) return
+  if (updates.length === 0) return { ok: true }
 
-  await prisma.$transaction(
-    updates.map((u) =>
-      prisma.siteSetting.update({
-        where: { key: u.key },
-        data: { value: u.value },
-      })
+  try {
+    await prisma.$transaction(
+      updates.map((u) =>
+        prisma.siteSetting.update({
+          where: { key: u.key },
+          data: { value: u.value },
+        })
+      )
     )
-  )
+  } catch {
+    return { error: "Could not save the settings. Please try again." }
+  }
 
   invalidateSiteSettings()
   revalidatePath("/admin/site")
   revalidatePath("/", "layout")
+  return { ok: true }
 }
 
 /**
@@ -67,10 +74,16 @@ export async function createSiteSettingAction(
   return { ok: true }
 }
 
-export async function deleteSiteSettingAction(key: string): Promise<void> {
+export async function deleteSiteSettingAction(
+  key: string
+): Promise<{ ok?: boolean; error?: string }> {
   await requireAdmin()
-  await prisma.siteSetting.delete({ where: { key } }).catch(() => null)
+  const deleted = await prisma.siteSetting
+    .delete({ where: { key } })
+    .catch(() => null)
+  if (!deleted) return { error: "Could not delete the setting." }
   invalidateSiteSettings()
   revalidatePath("/admin/site")
   revalidatePath("/", "layout")
+  return { ok: true }
 }

@@ -7,7 +7,7 @@ import { getContentBlocks } from "@/lib/content"
 import { resolveIcon } from "@/lib/icons"
 
 export const metadata: Metadata = {
-  title: "Custom Orders — Galerie Antoine El Haibe",
+  title: "Custom Orders — El Haibe",
   description:
     "Made to your measurements. Bring the dimensions of your room and we'll build to fit — workshop furniture, live edge tables, upholstery and more.",
 }

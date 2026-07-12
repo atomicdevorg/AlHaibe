@@ -7,7 +7,7 @@ import { getContentBlocks } from "@/lib/content"
 import { resolveIcon } from "@/lib/icons"
 
 export const metadata: Metadata = {
-  title: "Care Guide — Galerie Antoine El Haibe",
+  title: "Care Guide — El Haibe",
   description:
     "How to care for solid wood furniture, live edge tables, antiques and stored firewood — practical guidance from the workshop.",
 }

@@ -1,4 +1,4 @@
-// Galerie Antoine El Haibe — database schema.
+// El Haibe — database schema.
 // Admins create products under each department. Each product can have image
 // previews, 3D model previews, or both, plus a flexible set of admin-defined
 // custom fields (text, textarea, number, select, checkbox, radio, file, date)

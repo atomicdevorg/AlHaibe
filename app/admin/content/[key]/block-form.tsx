@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useId, useTransition } from "react"
 import { Check } from "lucide-react"
+import { toast } from "sonner"
 import { updateContentBlockAction } from "../actions"
 
 interface Props {
@@ -20,14 +21,14 @@ interface Props {
 
 export function BlockForm(props: Props) {
   const [pending, startTransition] = useTransition()
-  const [savedAt, setSavedAt] = useState<number | null>(null)
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     startTransition(async () => {
-      await updateContentBlockAction(props.id, fd)
-      setSavedAt(Date.now())
+      const res = await updateContentBlockAction(props.id, fd)
+      if (res?.error) toast.error(res.error)
+      else toast.success("Block saved.")
     })
   }
 
@@ -98,9 +99,6 @@ export function BlockForm(props: Props) {
       </label>
 
       <div className="flex items-center justify-end gap-3 pt-2">
-        {savedAt && !pending && (
-          <span className="text-xs text-muted-foreground">Saved.</span>
-        )}
         <button
           type="submit"
           disabled={pending}
@@ -129,23 +127,28 @@ function Field({
   rows?: number
   mono?: boolean
 }) {
+  const id = useId()
   const cls = `mt-1 w-full border border-border bg-background px-3 py-2 text-sm ${
     mono ? "font-mono" : ""
   } ${textarea ? "resize-y" : ""}`
   return (
     <div>
-      <label className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">
+      <label
+        htmlFor={id}
+        className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground"
+      >
         {label}
       </label>
       {textarea ? (
         <textarea
+          id={id}
           name={name}
           defaultValue={defaultValue}
           rows={rows ?? 3}
           className={cls}
         />
       ) : (
-        <input name={name} defaultValue={defaultValue} className={cls} />
+        <input id={id} name={name} defaultValue={defaultValue} className={cls} />
       )}
     </div>
   )

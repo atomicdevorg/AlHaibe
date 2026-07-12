@@ -29,9 +29,24 @@ export default async function AdminDashboard() {
   })
 
   const stats = [
-    { label: "Products", value: productCount, sub: `${publishedCount} published` },
-    { label: "Orders", value: orderCount, sub: `${pendingOrders} pending` },
-    { label: "Departments", value: departments.length, sub: "active" },
+    {
+      label: "Products",
+      value: productCount,
+      sub: `${publishedCount} published`,
+      href: "/admin/products",
+    },
+    {
+      label: "Orders",
+      value: orderCount,
+      sub: `${pendingOrders} pending`,
+      href: "/admin/orders",
+    },
+    {
+      label: "Departments",
+      value: departments.length,
+      sub: "active",
+      href: "/admin/departments",
+    },
   ]
 
   return (
@@ -54,13 +69,17 @@ export default async function AdminDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {stats.map((s) => (
-          <div key={s.label} className="bg-background border border-border p-4 sm:p-6">
+          <Link
+            key={s.label}
+            href={s.href}
+            className="bg-background border border-border p-4 sm:p-6 transition-colors hover:border-foreground/30"
+          >
             <p className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground">
               {s.label}
             </p>
             <p className="mt-2 font-serif text-3xl sm:text-4xl font-medium">{s.value}</p>
             <p className="mt-1 text-xs text-muted-foreground">{s.sub}</p>
-          </div>
+          </Link>
         ))}
       </div>
 

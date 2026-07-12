@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { Pencil, Trash2, Check, X, Eye, EyeOff, Star } from "lucide-react"
+import { toast } from "sonner"
 import {
   deleteTestimonialAction,
   togglePublishedAction,
@@ -37,7 +38,12 @@ export function TestimonialRow(props: Props) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     startTransition(async () => {
-      await updateTestimonialAction(id, fd)
+      const res = await updateTestimonialAction(id, fd)
+      if (res?.error) {
+        toast.error(res.error)
+        return // keep the editor open so nothing is lost
+      }
+      toast.success("Testimonial saved.")
       setEditing(false)
     })
   }
@@ -149,7 +155,9 @@ export function TestimonialRow(props: Props) {
         <button
           onClick={() =>
             startTransition(async () => {
-              await togglePublishedAction(id)
+              const res = await togglePublishedAction(id)
+              if (res?.error) toast.error(res.error)
+              else toast.success(isPublished ? "Unpublished." : "Published.")
             })
           }
           disabled={pending}
@@ -175,7 +183,9 @@ export function TestimonialRow(props: Props) {
           onClick={() => {
             if (!confirm(`Delete testimonial from ${authorName}?`)) return
             startTransition(async () => {
-              await deleteTestimonialAction(id)
+              const res = await deleteTestimonialAction(id)
+              if (res?.error) toast.error(res.error)
+              else toast.success("Testimonial deleted.")
             })
           }}
           className="text-muted-foreground hover:text-destructive disabled:opacity-30"
